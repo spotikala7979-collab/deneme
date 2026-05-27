@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ app_name }}</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #070b12;
+      --panel: #101827;
+      --panel-2: #111f33;
+      --text: #e8eef8;
+      --muted: #8ba0bd;
+      --line: rgba(255,255,255,.08);
+      --green: #38d996;
+      --red: #ff5a7a;
+      --yellow: #ffd166;
+      --blue: #5eb7ff;
+      --purple: #b790ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top left, rgba(54,217,150,.13), transparent 32rem), var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      padding: 24px clamp(16px, 4vw, 42px) 14px;
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(18px);
+      background: rgba(7, 11, 18, .82);
+    }
+    .topline {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    h1 {
+      font-size: clamp(22px, 3vw, 34px);
+      margin: 0;
+      letter-spacing: -.03em;
+    }
+    .sub {
+      color: var(--muted);
+      margin-top: 8px;
+      font-size: 14px;
+    }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    button, input {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.05);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 12px;
+      outline: none;
+      font: inherit;
+    }
+    button { cursor: pointer; transition: .16s ease; }
+    button:hover { transform: translateY(-1px); background: rgba(255,255,255,.09); }
+    .sound-on { border-color: rgba(56,217,150,.6); color: var(--green); }
+    main { padding: 22px clamp(16px, 4vw, 42px) 48px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.02));
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 20px 50px rgba(0,0,0,.22);
+    }
+    .stat-label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+    .stat-value { font-size: clamp(22px, 3vw, 32px); margin-top: 6px; font-weight: 800; letter-spacing: -.03em; }
+    .stat-note { color: var(--muted); font-size: 12px; margin-top: 6px; overflow-wrap: anywhere; }
+    .section { margin-top: 18px; }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0 0 10px;
+      flex-wrap: wrap;
+    }
+    h2 { margin: 0; font-size: 18px; letter-spacing: -.01em; }
+    table { width: 100%; border-collapse: collapse; overflow: hidden; }
+    th, td { padding: 12px 10px; border-bottom: 1px solid var(--line); text-align: left; font-size: 14px; white-space: nowrap; }
+    th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .07em; background: rgba(255,255,255,.03); }
+    tr:hover td { background: rgba(255,255,255,.025); }
+    .symbol { font-weight: 800; letter-spacing: .02em; }
+    .good { color: var(--green); }
+    .bad { color: var(--red); }
+    .warn { color: var(--yellow); }
+    .muted { color: var(--muted); }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .alert-banner {
+      display: none;
+      border: 1px solid rgba(255,90,122,.45);
+      background: linear-gradient(90deg, rgba(255,90,122,.18), rgba(255,209,102,.08));
+      color: #fff;
+      border-radius: 18px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      animation: pulse 1.2s ease-in-out infinite alternate;
+    }
+    @keyframes pulse { from { box-shadow: 0 0 0 rgba(255,90,122,0); } to { box-shadow: 0 0 24px rgba(255,90,122,.20); } }
+    .two-col { display: grid; grid-template-columns: 1.25fr .75fr; gap: 14px; align-items: start; }
+    .table-wrap { overflow-x: auto; border-radius: 16px; border: 1px solid var(--line); }
+    .footer-note { color: var(--muted); font-size: 12px; margin-top: 16px; line-height: 1.55; }
+    @media (max-width: 1000px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .two-col { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 620px) {
+      .grid { grid-template-columns: 1fr; }
+      th, td { font-size: 13px; padding: 10px 8px; }
+      header { position: static; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="topline">
+    <div>
+      <h1>🚀 {{ app_name }}</h1>
+      <div class="sub">Binance Futures altcoin VWAP takibi · VWAP reset: Türkiye saati {{ reset_time }} · Alarm eşiği: {{ alert_after_minutes }} dk</div>
+    </div>
+    <div class="actions">
+      <button id="soundBtn">🔇 Sesi Aktif Et</button>
+      <button id="testBtn">🔔 Test Sesi</button>
+      <input id="search" placeholder="Coin ara: SOL, INJ..." />
+    </div>
+  </div>
+</header>
+<main>
+  <div id="alertBanner" class="alert-banner"></div>
+
+  <section class="grid">
+    <div class="card"><div class="stat-label">Takip edilen coin</div><div id="symbolCount" class="stat-value">-</div><div id="priceCount" class="stat-note">Canlı fiyat bekleniyor</div></div>
+    <div class="card"><div class="stat-label">VWAP üstünde</div><div id="aboveCount" class="stat-value good">-</div><div class="stat-note">Kesintisiz süreye göre takip ediliyor</div></div>
+    <div class="card"><div class="stat-label">Toplam alarm</div><div id="alertCount" class="stat-value warn">-</div><div class="stat-note">SQLite geçmiş kaydı</div></div>
+    <div class="card"><div class="stat-label">Son veri</div><div id="lastMsg" class="stat-value" style="font-size:18px">-</div><div id="nextReset" class="stat-note">Sonraki reset: -</div></div>
+  </section>
+
+  <section class="two-col">
+    <div class="card section">
+      <div class="section-head">
+        <h2>🔥 VWAP üstünde bekleyenler</h2>
+        <span id="activeInfo" class="pill">0 kayıt</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Coin</th><th>Fiyat</th><th>VWAP</th><th>Fark</th><th>Süre</th><th>Durum</th></tr>
+          </thead>
+          <tbody id="activeBody"><tr><td colspan="6" class="muted">Veri bekleniyor...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card section">
+      <div class="section-head"><h2>📈 En yüksek VWAP farkı</h2><span class="pill">Top 50</span></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Coin</th><th>Fark</th><th>Süre</th></tr></thead>
+          <tbody id="topBody"><tr><td colspan="3" class="muted">Veri bekleniyor...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="card section">
+    <div class="section-head">
+      <h2>🚨 Son alarmlar</h2>
+      <span class="pill">VWAP üstünde 1 saat tamamlayanlar</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Coin</th><th>Fiyat</th><th>VWAP</th><th>Fark</th><th>Alarm saati</th><th>Üste çıkış</th></tr></thead>
+        <tbody id="alertsBody"><tr><td colspan="7" class="muted">Henüz alarm yok.</td></tr></tbody>
+      </table>
+    </div>
+    <div class="footer-note">
+      Not: Tarayıcılar otomatik sesi engelleyebilir. Paneli açınca önce “Sesi Aktif Et” butonuna bas. Panel kapalıysa ses duyulmaz; ama alarm geçmişi veritabanına yazılır.
+    </div>
+  </section>
+
+  <section class="card section">
+    <div class="section-head"><h2>⚙️ Sistem durumu</h2></div>
+    <div id="systemInfo" class="footer-note">Yükleniyor...</div>
+  </section>
+</main>
+
+<script>
+  const fmtNum = (n, d = 6) => {
+    if (n === null || n === undefined || Number.isNaN(Number(n))) return '-';
+    const x = Number(n);
+    if (Math.abs(x) >= 100) return x.toLocaleString('en-US', {maximumFractionDigits: 3});
+    if (Math.abs(x) >= 1) return x.toLocaleString('en-US', {maximumFractionDigits: 5});
+    return x.toLocaleString('en-US', {maximumFractionDigits: d});
+  };
+  const fmtPct = n => (n === null || n === undefined) ? '-' : `${Number(n).toFixed(2)}%`;
+  const fmtTime = iso => iso ? new Date(iso).toLocaleString('tr-TR') : '-';
+  const fmtDuration = sec => {
+    sec = Math.max(0, Number(sec || 0));
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    const s = Math.floor(sec % 60);
+    if (h > 0) return `${h}s ${m}dk`;
+    if (m > 0) return `${m}dk ${s}sn`;
+    return `${s}sn`;
+  };
+
+  let audioCtx = null;
+  let soundEnabled = false;
+  let maxSeenAlertId = Number(localStorage.getItem('maxSeenAlertId') || 0);
+
+  function beep() {
+    if (!soundEnabled || !audioCtx) return;
+    const start = audioCtx.currentTime;
+    for (let i = 0; i < 3; i++) {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(820 + i * 120, start + i * 0.24);
+      gain.gain.setValueAtTime(0.0001, start + i * 0.24);
+      gain.gain.exponentialRampToValueAtTime(0.20, start + i * 0.24 + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + i * 0.24 + 0.18);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start(start + i * 0.24);
+      osc.stop(start + i * 0.24 + 0.2);
+    }
+  }
+
+  document.getElementById('soundBtn').addEventListener('click', async () => {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    await audioCtx.resume();
+    soundEnabled = true;
+    document.getElementById('soundBtn').textContent = '🔊 Ses Aktif';
+    document.getElementById('soundBtn').classList.add('sound-on');
+    beep();
+  });
+  document.getElementById('testBtn').addEventListener('click', beep);
+
+  function filterRows(rows) {
+    const q = document.getElementById('search').value.trim().toUpperCase();
+    if (!q) return rows;
+    return rows.filter(x => x.symbol.includes(q));
+  }
+
+  function renderActive(rows) {
+    const body = document.getElementById('activeBody');
+    rows = filterRows(rows || []);
+    document.getElementById('activeInfo').textContent = `${rows.length} kayıt`;
+    if (!rows.length) {
+      body.innerHTML = '<tr><td colspan="6" class="muted">Şu an VWAP üstünde bekleyen kayıt yok.</td></tr>';
+      return;
+    }
+    body.innerHTML = rows.slice(0, 250).map(r => `
+      <tr>
+        <td class="symbol">${r.symbol}</td>
+        <td>${fmtNum(r.price)}</td>
+        <td>${fmtNum(r.vwap)}</td>
+        <td class="good">${fmtPct(r.diff_pct)}</td>
+        <td>${fmtDuration(r.above_seconds)}</td>
+        <td>${r.alert_active ? '<span class="pill bad">Alarm geldi</span>' : '<span class="pill">Bekliyor</span>'}</td>
+      </tr>`).join('');
+  }
+
+  function renderTop(rows) {
+    const body = document.getElementById('topBody');
+    rows = filterRows(rows || []);
+    if (!rows.length) {
+      body.innerHTML = '<tr><td colspan="3" class="muted">Veri yok.</td></tr>';
+      return;
+    }
+    body.innerHTML = rows.slice(0, 50).map(r => `
+      <tr>
+        <td class="symbol">${r.symbol}</td>
+        <td class="good">${fmtPct(r.diff_pct)}</td>
+        <td>${fmtDuration(r.above_seconds)}</td>
+      </tr>`).join('');
+  }
+
+  function renderAlerts(rows) {
+    const body = document.getElementById('alertsBody');
+    rows = rows || [];
+    if (!rows.length) {
+      body.innerHTML = '<tr><td colspan="7" class="muted">Henüz alarm yok.</td></tr>';
+      return;
+    }
+    const newest = Math.max(...rows.map(r => Number(r.id || 0)));
+    if (newest > maxSeenAlertId) {
+      const newestAlert = rows.find(r => Number(r.id) === newest);
+      const banner = document.getElementById('alertBanner');
+      banner.style.display = 'block';
+      banner.innerHTML = `🚨 Yeni VWAP alarmı: <strong>${newestAlert.symbol}</strong> · Fark ${fmtPct(newestAlert.diff_pct)} · ${fmtTime(newestAlert.alerted_at)}`;
+      beep();
+      maxSeenAlertId = newest;
+      localStorage.setItem('maxSeenAlertId', String(maxSeenAlertId));
+    }
+    body.innerHTML = rows.slice(0, 100).map(r => `
+      <tr>
+        <td>#${r.id}</td>
+        <td class="symbol">${r.symbol}</td>
+        <td>${fmtNum(r.price)}</td>
+        <td>${fmtNum(r.vwap)}</td>
+        <td class="good">${fmtPct(r.diff_pct)}</td>
+        <td>${fmtTime(r.alerted_at)}</td>
+        <td>${fmtTime(r.above_since)}</td>
+      </tr>`).join('');
+  }
+
+  async function loadState() {
+    try {
+      const res = await fetch('/api/state', {cache: 'no-store'});
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      document.getElementById('symbolCount').textContent = data.symbol_count ?? '-';
+      document.getElementById('priceCount').textContent = `${data.symbols_with_price ?? 0} coinden canlı veri geldi`;
+      document.getElementById('aboveCount').textContent = data.above_count ?? '-';
+      document.getElementById('alertCount').textContent = data.alert_count ?? '-';
+      document.getElementById('lastMsg').textContent = fmtTime(data.last_message_at) || '-';
+      document.getElementById('nextReset').textContent = `Sonraki reset: ${fmtTime(data.next_reset)}`;
+      renderActive(data.active_above);
+      renderTop(data.top_diff);
+      renderAlerts(data.recent_alerts);
+      document.getElementById('systemInfo').innerHTML = `
+        Saat dilimi: <strong>${data.timezone}</strong> · Günlük VWAP başlangıcı: <strong>${data.session_start ? fmtTime(data.session_start) : '-'}</strong><br>
+        WebSocket görevleri: <strong>${data.ws_task_count}</strong> · Bağlantı sayacı: <strong>${data.ws_connected_count}</strong> · WS hata: <strong>${data.ws_error_count}</strong><br>
+        Hariç tutulan semboller: <strong>${(data.exclude_symbols || []).join(', ') || 'Yok'}</strong><br>
+        Bootstrap hata özeti: ${(data.bootstrap_errors || []).length ? data.bootstrap_errors.join('<br>') : 'Yok'}
+      `;
+    } catch (err) {
+      document.getElementById('systemInfo').innerHTML = `<span class="bad">Panel veri çekemedi: ${err.message}</span>`;
+    }
+  }
+
+  document.getElementById('search').addEventListener('input', loadState);
+  loadState();
+  setInterval(loadState, 3000);
+</script>
+</body>
+</html>
